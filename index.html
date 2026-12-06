@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>דמי שכירות</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F3864">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="דמי שכירות">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#EDF1F5; --surface:#FFFFFF; --surface2:#F5F7FA; --text:#14212E; --muted:#5B6B7C; --line:#D3DCE6;
+  --accent:#1F3864; --accent-text:#FFFFFF; --good:#2E7D4F; --warn:#B4601A; --neutral:#3F5B7A; --danger:#B3261E;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0F1720; --surface:#17222E; --surface2:#1D2a38; --text:#E5ECF3; --muted:#93A4B6; --line:#2B3B4C;
+    --accent:#8DB0E6; --accent-text:#0F1720; --good:#62C08A; --warn:#E59A55; --neutral:#8FA9C8; --danger:#F08A80;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 110px)}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,"Segoe UI","Assistant","Heebo",Arial,sans-serif;font-size:17px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--accent);color:var(--accent-text);
+  padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--accent)}
+.top .proj{flex:1 1 260px;min-width:0;background:transparent;border:0;border-bottom:2px solid color-mix(in srgb,var(--accent-text) 35%,transparent);
+  color:var(--accent-text);font-size:22px;font-weight:700;padding:4px 2px}
+.top .proj::placeholder{color:color-mix(in srgb,var(--accent-text) 60%,transparent);font-weight:500}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{border:1.5px solid color-mix(in srgb,var(--accent-text) 45%,transparent);background:transparent;color:var(--accent-text);
+  border-radius:8px;padding:8px 14px;font-size:15px;font-weight:600;white-space:nowrap}
+.tbtn.solid{background:var(--accent-text);color:var(--accent);border-color:var(--accent-text)}
+
+main{max-width:980px;margin:0 auto;padding:18px 16px 140px}
+
+/* list */
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1 1 240px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 14px}
+.count{color:var(--muted);font-size:15px}
+.units{display:grid;gap:8px}
+.unit{display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:start;width:100%;background:var(--surface);
+  border:1.5px solid var(--line);border-inline-start:6px solid var(--line);border-radius:10px;padding:12px 16px}
+.unit.done{border-inline-start-color:var(--good)}
+.unit .t{font-weight:700;font-size:18px}
+.unit .o{color:var(--muted);font-size:15px}
+.unit .s{grid-row:1/3;grid-column:2;align-self:center;display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+.badge{border-radius:20px;padding:2px 10px;font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--muted)}
+.unit.done .badge{border-color:var(--good);color:var(--good)}
+.rate{font-weight:800;font-size:20px;color:var(--text);min-width:28px;text-align:center}
+.empty{background:var(--surface);border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center}
+.empty h2{margin:0 0 6px;font-size:21px}
+.empty p{color:var(--muted);margin:0 0 18px}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 18px;font-weight:600}
+.btn.pri{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.foot{margin-top:22px;color:var(--muted);font-size:14px;text-align:center}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:4px}
+
+/* form */
+.fhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.fhead h2{margin:0;font-size:22px;flex:1;min-width:0}
+.nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:10;display:flex;gap:6px;overflow-x:auto;
+  padding:8px 0;margin-bottom:6px;background:var(--bg);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--muted);border:1.5px solid var(--line);border-radius:20px;padding:5px 12px;font-size:14px;background:var(--surface)}
+.sec{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.sec h3{margin:0 0 12px;font-size:19px;color:var(--accent)}
+.sec.pre{background:var(--surface2)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld>span{font-size:15px;font-weight:600;color:var(--muted)}
+.fld input,.fld select,.fld textarea{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:11px 12px;min-height:48px}
+.fld textarea{min-height:90px;resize:vertical}
+.inrow{display:flex;gap:8px}
+.inrow input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;min-width:64px;padding:8px 16px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);font-weight:600}
+.chip.on{color:#fff;border-color:transparent;background:var(--accent)}
+.chip.on[data-tone=good]{background:var(--good)}
+.chip.on[data-tone=warn]{background:var(--warn)}
+.chip.on[data-tone=neutral]{background:var(--neutral)}
+@media (prefers-color-scheme:dark){.chip.on{color:#0F1720}}
+.chips.rating .chip{min-width:48px;padding:8px 0}
+.sub{display:contents}
+.beds{display:grid;gap:8px;margin-bottom:8px}
+.bed{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bed input{flex:1 1 160px;border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:10px 12px;min-height:46px}
+.x{width:44px;height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.ph{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--surface2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:6px;inset-inline-start:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px}
+.savebar{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--surface);border-top:1.5px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.savebar .btn{min-height:50px}
+
+/* compass */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,18,28,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg{background:var(--surface);border-radius:14px;padding:20px;width:min(380px,100%);text-align:center}
+.dlg h3{margin:0 0 4px}
+.dlg p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.dial{width:230px;height:230px;margin:6px auto 10px;position:relative}
+.dial svg{width:100%;height:100%;transition:transform .15s linear}
+.dial::after{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);border:10px solid transparent;border-top:16px solid var(--warn)}
+.hd{font-size:28px;font-weight:800}
+.hd small{display:block;font-size:15px;font-weight:500;color:var(--muted)}
+
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:60;
+  background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;max-width:90vw}
+
+@media (max-width:620px){
+  .grid{grid-template-columns:1fr}
+  .top .proj{font-size:19px}
+  .unit{grid-template-columns:1fr}
+  .unit .s{grid-row:auto;grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){.dial svg{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <input class="proj" id="proj" placeholder="שם הפרויקט" aria-label="שם הפרויקט">
+  <div class="acts" id="topActs">
+    <button class="tbtn" data-act="import">טעינת רשימת דירות</button>
+    <button class="tbtn" data-act="add">הוספת דירה</button>
+    <button class="tbtn solid" data-act="xlsx">ייצוא לאקסל</button>
+    <button class="tbtn" data-act="photos">ייצוא תמונות</button>
+  </div>
+</header>
+
+<main>
+  <section id="listView">
+    <div class="bar" id="listBar">
+      <input class="search" id="search" placeholder="חיפוש לפי תת חלקה, דירה, בעלים או נוכח" aria-label="חיפוש">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="units" id="units"></div>
+    <div class="foot">
+      הנתונים נשמרים במכשיר הזה בלבד. כדאי לייצא לאקסל בסוף כל ביקור.<br>
+      <button class="linkbtn" data-act="template">הורדת תבנית לרשימת דירות</button>
+      <button class="linkbtn" data-act="newproj">פרויקט חדש</button>
+    </div>
+  </section>
+
+  <section id="formView" class="hidden"></section>
+</main>
+
+<input type="file" id="importInput" accept=".xlsx,.csv" class="hidden">
+<input type="file" id="photoInput" accept="image/*" capture="environment" multiple class="hidden">
+
+<div class="ov hidden" id="compass">
+  <div class="dlg">
+    <h3>מצפן</h3>
+    <p>כוונו את החלק העליון של הטאבלט אל החלון או החזית.</p>
+    <div class="dial">
+      <svg viewBox="0 0 200 200" id="dialSvg" aria-hidden="true">
+        <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/>
+        <g font-size="20" font-weight="800" text-anchor="middle" fill="currentColor">
+          <text x="100" y="30">צ</text><text x="176" y="107">מז</text><text x="100" y="185">ד</text><text x="24" y="107">מע</text>
+        </g>
+        <polygon points="100,42 110,100 100,94 90,100" fill="#C0392B"/>
+        <polygon points="100,158 110,100 100,106 90,100" fill="currentColor" fill-opacity=".35"/>
+      </svg>
+    </div>
+    <div class="hd" id="hd">מחפש חיישן…<small id="hdDeg"></small></div>
+    <div class="btnrow" style="margin-top:14px">
+      <button class="btn pri" id="useDir" disabled>הוספה לכיווני אוויר</button>
+      <button class="btn" id="closeCompass">סגירה</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+/*LIB-START*/
+// ---------- ZIP (store) ----------
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+const enc = new TextEncoder();
+function zipParts(files) {
+  const now = new Date();
+  const dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+  const dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  const parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + data.length;
+  }
+  let cdSize = 0; central.forEach(p => cdSize += p.length);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  return parts.concat(central, [new Uint8Array(e.buffer)]);
+}
+function concatParts(parts) { let n = 0; parts.forEach(p => n += p.length); const o = new Uint8Array(n); let i = 0; parts.forEach(p => { o.set(p, i); i += p.length; }); return o; }
+
+// ---------- XLSX writer ----------
+function xEsc(s) { return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function colL(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+// cols: [{h, kind: 'text'|'num'|'money'}]; rows: arrays of values
+function buildXlsx(cols, rows, sheetName) {
+  const N = Math.max(cols.length, 1);
+  let sd = `<row r="1" ht="42" customHeight="1">` + cols.map((c, i) => `<c r="${colL(i)}1" s="2" t="inlineStr"><is><t>${xEsc(c.h)}</t></is></c>`).join('') + `</row>`;
+  rows.forEach((r, ri) => {
+    const rn = ri + 2;
+    sd += `<row r="${rn}" ht="25" customHeight="1">` + cols.map((c, i) => {
+      const ref = colL(i) + rn, v = r[i];
+      if (v === undefined || v === null || v === '') return `<c r="${ref}" s="1"/>`;
+      if (c.kind === 'num' || c.kind === 'money') {
+        const n = Number(String(v).replace(/[,₪\s]/g, ''));
+        if (String(v).trim() !== '' && isFinite(n)) return `<c r="${ref}" s="${c.kind === 'money' ? 3 : 1}"><v>${n}</v></c>`;
+      }
+      return `<c r="${ref}" s="1" t="inlineStr"><is><t xml:space="preserve">${xEsc(v)}</t></is></c>`;
+    }).join('') + `</row>`;
+  });
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="${NS}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="25" customHeight="1"/><cols><col min="1" max="${N}" width="15" style="1" customWidth="1"/></cols><sheetData>${sd}</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>`;
+  const fontX = (b, w) => `<font>${b ? '<b/>' : ''}<sz val="12"/>${w ? '<color rgb="FFFFFFFF"/>' : ''}<name val="David"/><family val="2"/><charset val="177"/></font>`;
+  const al = `<alignment horizontal="center" vertical="center" wrapText="1" readingOrder="2"/>`;
+  const side = s => `<${s} style="thin"><color rgb="FFB4C6E7"/></${s}>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="${NS}"><fonts count="2">${fontX(0, 0)}${fontX(1, 1)}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3864"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${side('left')}${side('right')}${side('top')}${side('bottom')}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1">${al}</xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1">${al}</xf><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al}</xf><xf numFmtId="3" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1">${al}</xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xEsc((sheetName || 'סקר דירות').slice(0, 31).replace(/[\\\/?*\[\]:]/g, ' '))}" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`;
+  return zipParts([
+    { name: '[Content_Types].xml', data: enc.encode(ct) },
+    { name: '_rels/.rels', data: enc.encode(rels) },
+    { name: 'xl/workbook.xml', data: enc.encode(wb) },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc.encode(wbRels) },
+    { name: 'xl/styles.xml', data: enc.encode(styles) },
+    { name: 'xl/worksheets/sheet1.xml', data: enc.encode(sheet) },
+  ]);
+}
+
+// ---------- XLSX / CSV reader ----------
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf); let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('not zip');
+  const count = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {}; const dec = new TextDecoder();
+  for (let k = 0; k < count; k++) {
+    const method = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nl));
+    const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    out[name] = { method, raw: u8.subarray(start, start + cs) };
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+async function zEntryText(ent) {
+  if (!ent) return null;
+  if (ent.method === 0) return new TextDecoder().decode(ent.raw);
+  const s = new Blob([ent.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return await new Response(s).text();
+}
+function colIdx(ref) { const m = /^([A-Z]+)/.exec(ref || ''); if (!m) return -1; let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; }
+async function readXlsx(buf, parseXml) {
+  const z = await unzip(buf);
+  const ss = [];
+  const sst = await zEntryText(z['xl/sharedStrings.xml']);
+  if (sst) { const d = parseXml(sst); for (const si of Array.from(d.getElementsByTagName('si'))) ss.push(Array.from(si.getElementsByTagName('t')).map(t => t.textContent).join('')); }
+  let path = null;
+  try {
+    const wb = parseXml(await zEntryText(z['xl/workbook.xml']));
+    const first = wb.getElementsByTagName('sheet')[0];
+    const rid = first.getAttribute('r:id') || first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    const rels = parseXml(await zEntryText(z['xl/_rels/workbook.xml.rels']));
+    for (const r of Array.from(rels.getElementsByTagName('Relationship'))) if (r.getAttribute('Id') === rid) { let t = r.getAttribute('Target'); path = t.startsWith('/') ? t.slice(1) : 'xl/' + t; }
+  } catch (e) { }
+  if (!path || !z[path]) path = Object.keys(z).filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort()[0];
+  const d = parseXml(await zEntryText(z[path]));
+  const rows = [];
+  for (const r of Array.from(d.getElementsByTagName('row'))) {
+    const arr = [];
+    for (const c of Array.from(r.getElementsByTagName('c'))) {
+      const i = colIdx(c.getAttribute('r')); if (i < 0) continue;
+      const t = c.getAttribute('t'); const vEl = c.getElementsByTagName('v')[0]; let v = vEl ? vEl.textContent : '';
+      if (t === 's') v = ss[+v] ?? '';
+      else if (t === 'inlineStr') v = Array.from(c.getElementsByTagName('t')).map(x => x.textContent).join('');
+      arr[i] = v;
+    }
+    const rn = +r.getAttribute('r') || rows.length + 1;
+    rows[rn - 1] = Array.from(arr, x => x ?? '');
+  }
+  return Array.from(rows, x => x || []);
+}
+function readCsv(text) {
+  text = text.replace(/^﻿/, ''); const rows = []; let row = [], f = '', q = false;
+  const delim = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(f); f = ''; }
+    else if (ch === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (ch !== '\r') f += ch;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+const PRE_KEYS = ['subParcel', 'apt', 'floor', 'owner', 'area'];
+function headerKey(h) {
+  const n = String(h || '').replace(/[\s"'״׳\-_.()]/g, '');
+  if (!n) return null;
+  if (n.includes('תתחלקה') || n === 'תח') return 'subParcel';
+  if (n.includes('דירה') && !n.includes('שטח')) return 'apt';
+  if (n.includes('קומה')) return 'floor';
+  if (n.includes('בעל')) return 'owner';
+  if (n.includes('שטח')) return 'area';
+  return null;
+}
+function rowsToUnits(rows) {
+  let hi = -1, map = null;
+  for (let r = 0; r < Math.min(rows.length, 15); r++) {
+    const m = {}; let hits = 0;
+    (rows[r] || []).forEach((c, i) => { const k = headerKey(c); if (k && !(k in m)) { m[k] = i; hits++; } });
+    if (hits >= 2) { hi = r; map = m; break; }
+  }
+  if (!map) { map = { subParcel: 0, apt: 1, floor: 2, owner: 3, area: 4 }; hi = -1; }
+  const out = [];
+  for (let r = hi + 1; r < rows.length; r++) {
+    const row = rows[r] || []; const f = {};
+    for (const k of PRE_KEYS) { const v = map[k] !== undefined ? row[map[k]] : ''; f[k] = v === undefined || v === null ? '' : String(v).trim(); }
+    if (f.area && /^\d+\.\d{4,}$/.test(f.area)) f.area = String(Math.round(Number(f.area) * 100) / 100);
+    if (PRE_KEYS.some(k => f[k] !== '')) out.push(f);
+  }
+  return out;
+}
+/*LIB-END*/
+
+// ---------- schema ----------
+const S3 = ['שמור', 'משופץ', 'דרוש שיפוץ'];
+const YN = ['יש', 'אין'];
+const YESNO = ['כן', 'לא'];
+const ROOMS = []; for (let r = 0.5; r <= 10; r += 0.5) ROOMS.push(String(r));
+const SCHEMA = [
+  { id: 's-pre', title: 'פרטי רישום', pre: true, fields: [
+    { k: 'subParcel', label: 'תת חלקה', type: 'text' },
+    { k: 'apt', label: 'מספר דירה', type: 'text' },
+    { k: 'floor', label: 'קומה', type: 'text' },
+    { k: 'area', label: 'שטח דירה (מ"ר)', type: 'number', kind: 'num' },
+    { k: 'owner', label: 'בעלים רשומים', type: 'text', wide: true },
+  ] },
+  { id: 's-visit', title: 'ביקור', fields: [
+    { k: 'present', label: 'נוכח בביקור', type: 'text' },
+    { k: 'phone', label: 'טלפון הנוכח', type: 'tel' },
+    { k: 'rentActual', label: 'דמי שכירות בפועל (₪)', type: 'number', kind: 'money' },
+    { k: 'rentExpected', label: 'דמי שכירות מצופים (₪)', type: 'number', kind: 'money' },
+    { k: 'rooms', label: 'מספר חדרים', type: 'rooms', kind: 'num' },
+    { k: 'directions', label: 'כיווני אוויר', type: 'directions' },
+  ] },
+  { id: 's-entry', title: 'כניסה וחלונות', fields: [
+    { k: 'door', label: 'דלת כניסה', type: 'chips', opts: ['פלדלת', 'דלת עץ', 'דרוש שיפוץ'] },
+    { k: 'windows', label: 'חלונות', type: 'chips', opts: ['אלומיניום', 'עץ', 'פלסטיק'] },
+  ] },
+  { id: 's-kitchen', title: 'מטבח', fields: [
+    { k: 'kitchen', label: 'מטבח', type: 'chips', opts: S3 },
+    { k: 'cabinets', label: 'ארונות מטבח', type: 'chips', opts: ['עליונים', 'תחתונים', 'עליונים ותחתונים'] },
+    { k: 'kitchenFloor', label: 'ריצוף מטבח', type: 'chips', opts: S3 },
+  ] },
+  { id: 's-rooms', title: 'סלון וחדרי שינה', fields: [
+    { k: 'living', label: 'סלון', type: 'chips', opts: S3 },
+    { k: 'bedroomFloor', label: 'ריצוף חדרי שינה', type: 'chips', opts: S3 },
+  ] },
+  { id: 's-toilet', title: 'חדר שירותים', toggle: 'hasToilet', tx: 'חדר שירותים', fields: [
+    { k: 'toiletType', label: 'אסלה', x: 'שירותים - אסלה', type: 'chips', opts: ['תלויה', 'מונובלוק'] },
+    { k: 'toiletFloor', label: 'ריצוף', x: 'שירותים - ריצוף', type: 'chips', opts: S3 },
+    { k: 'toiletWalls', label: 'קירות', x: 'שירותים - קירות', type: 'chips', opts: S3 },
+  ] },
+  { id: 's-shower', title: 'חדר מקלחת', toggle: 'hasShower', tx: 'חדר מקלחת', fields: [
+    { k: 'showerType', label: 'מקלחת או אמבטיה', x: 'מקלחת - מקלחת/אמבטיה', type: 'chips', opts: ['מקלחת', 'אמבטיה'] },
+    { k: 'showerFloor', label: 'ריצוף', x: 'מקלחת - ריצוף', type: 'chips', opts: S3 },
+    { k: 'showerWalls', label: 'קירות', x: 'מקלחת - קירות', type: 'chips', opts: S3 },
+  ] },
+  { id: 's-comb', title: 'מקלחת ושירותים משולב', toggle: 'hasComb', tx: 'חדר משולב', fields: [
+    { k: 'combToilet', label: 'אסלה', x: 'משולב - אסלה', type: 'chips', opts: ['תלויה', 'מונובלוק'] },
+    { k: 'combShower', label: 'מקלחת או אמבטיה', x: 'משולב - מקלחת/אמבטיה', type: 'chips', opts: ['מקלחת', 'אמבטיה'] },
+    { k: 'combFloor', label: 'ריצוף', x: 'משולב - ריצוף', type: 'chips', opts: S3 },
+    { k: 'combWalls', label: 'קירות', x: 'משולב - קירות', type: 'chips', opts: S3 },
+  ] },
+  { id: 's-balc', title: 'מרפסות', fields: [
+    { k: 'balcService', label: 'מרפסת שירות', type: 'chips', opts: YN },
+    { k: 'balcSun', label: 'מרפסת שמש', type: 'chips', opts: YN },
+    { k: 'balcRoof', label: 'מרפסת גג', type: 'chips', opts: YN },
+  ] },
+  { id: 's-extra', title: 'ממ"ד, חניה ומחסן', fields: [
+    { k: 'mamad', label: 'ממ"ד', type: 'chips', opts: YESNO },
+    { k: 'overImprove', label: 'השבחת יתר', type: 'chips', opts: YESNO },
+    { k: 'parking', label: 'מקום חניה', type: 'chips', opts: YESNO },
+    { k: 'parkingCount', label: 'מספר מקומות חניה', type: 'chips', opts: ['1', '2', '3', '4'] },
+    { k: 'storage', label: 'מחסן צמוד', type: 'chips', opts: YESNO },
+    { k: 'disabledCoef', label: 'מקדם דירת נכים', type: 'chips', opts: YESNO },
+  ] },
+  { id: 's-ac', title: 'מיזוג אוויר', fields: [
+    { k: 'acType', label: 'סוג מיזוג', type: 'chips', opts: ['מיני מרכזי', 'עילי', 'משולב', 'רצפתי', 'אין'] },
+    { k: 'beds', label: 'מזגנים בחדרי שינה', type: 'bedrooms' },
+  ] },
+  { id: 's-sum', title: 'סיכום', fields: [
+    { k: 'rating', label: 'דירוג כללי (1–10)', type: 'rating', kind: 'num' },
+    { k: 'notes', label: 'הערות', type: 'textarea' },
+    { k: 'photos', label: 'תמונות', type: 'photos' },
+  ] },
+];
+function tone(o) { if (o === 'משופץ' || o === 'יש' || o === 'כן') return 'good'; if (o === 'דרוש שיפוץ') return 'warn'; if (o === 'שמור' || o === 'אין' || o === 'לא') return 'neutral'; return ''; }
+
+// ---------- state ----------
+const KEY = 'seker-dirot-v1';
+let state = { project: '', units: [] };
+let draft = null, dirty = false, isNew = false;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const uid = () => 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clone = o => JSON.parse(JSON.stringify(o));
+function load() { try { const s = localStorage.getItem(KEY); if (s) state = JSON.parse(s); } catch (e) { } if (!Array.isArray(state.units)) state.units = []; }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { toast('השמירה נכשלה: אין מקום פנוי בדפדפן'); return false; } }
+function newUnit(f) { return { id: uid(), f: Object.assign({}, f || {}), beds: [], photos: [], saved: false, updated: '' }; }
+
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hidden'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 2600); }
+
+// ---------- photos (IndexedDB) ----------
+let dbp = null;
+function db() { if (!dbp) dbp = new Promise((res, rej) => { setTimeout(() => rej(new Error('timeout')), 3000); if (!window.indexedDB) return rej(new Error('no idb')); const r = indexedDB.open('seker-dirot', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
+async function idb(mode, fn) { const d = await db(); return new Promise((res, rej) => { const tx = d.transaction('photos', mode); const req = fn(tx.objectStore('photos')); tx.oncomplete = () => res(req && req.result); tx.onerror = () => rej(tx.error); }); }
+// photo store: IndexedDB, then localStorage, then memory for this session
+const memPhotos = {}; let warnedMem = false; const LSP = 'seker-ph-';
+function blobToDataUrl(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); }); }
+function dataUrlToBlob(u) { const [h, d] = u.split(','); const bin = atob(d); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: (h.match(/data:([^;]+)/) || [])[1] || 'image/jpeg' }); }
+function lsSize() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { } return n; }
+async function photoPut(o) {
+  try { await idb('readwrite', s => s.put(o)); const chk = await idb('readonly', s => s.get(o.id)); if (chk) return; } catch (e) { }
+  try { if (lsSize() < 3200000) { const small = await shrink(o.blob, 1280, 0.7); localStorage.setItem(LSP + o.id, await blobToDataUrl(small)); return; } } catch (e) { }
+  memPhotos[o.id] = o;
+  if (!warnedMem) { warnedMem = true; alert('הטלפון לא מאפשר לשמור כאן תמונות באופן קבוע. התמונות יישמרו עד שתסגור את האפליקציה, לכן חשוב ללחוץ "ייצוא תמונות" לפני הסגירה.'); }
+}
+async function photoGet(id) {
+  if (memPhotos[id]) return memPhotos[id];
+  try { const o = await idb('readonly', s => s.get(id)); if (o) return o; } catch (e) { }
+  try { const d = localStorage.getItem(LSP + id); if (d) return { id, blob: dataUrlToBlob(d) }; } catch (e) { }
+  return null;
+}
+async function photoDel(id) { delete memPhotos[id]; try { localStorage.removeItem(LSP + id); } catch (e) { } try { await idb('readwrite', s => s.delete(id)); } catch (e) { } }
+async function photoClear() { for (const k in memPhotos) delete memPhotos[k]; try { Object.keys(localStorage).filter(k => k.startsWith(LSP)).forEach(k => localStorage.removeItem(k)); } catch (e) { } try { await idb('readwrite', s => s.clear()); } catch (e) { } }
+const thumbs = {};
+async function thumbUrl(id) { if (thumbs[id]) return thumbs[id]; const o = await photoGet(id); if (!o) return ''; return thumbs[id] = URL.createObjectURL(o.blob); }
+async function shrink(file, max = 1800, q = 0.85) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const out = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); return out || file;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// ---------- labels ----------
+function unitTitle(u) {
+  const f = u.f, p = [];
+  if (f.subParcel) p.push('תת חלקה ' + f.subParcel);
+  if (f.apt) p.push('דירה ' + f.apt);
+  if (f.floor !== undefined && f.floor !== '') p.push('קומה ' + f.floor);
+  return p.join(', ') || 'דירה ללא פרטים';
+}
+function fileLabel(u, i) {
+  const f = u.f, p = [];
+  if (f.subParcel) p.push('תת חלקה ' + f.subParcel);
+  if (f.apt) p.push('דירה ' + f.apt);
+  return (p.join(' ') || 'שורה ' + (i + 1)).replace(/[\\/:*?"<>|]/g, '-');
+}
+
+// ---------- list ----------
+function renderList() {
+  $('#listView').classList.remove('hidden'); $('#formView').classList.add('hidden');
+  $('#topActs').classList.remove('hidden');
+  const q = $('#search').value.trim();
+  const box = $('#units');
+  const done = state.units.filter(u => u.saved).length;
+  $('#count').textContent = state.units.length ? `${state.units.length} דירות, ${done} בוצעו` : '';
+  $('#listBar').classList.toggle('hidden', !state.units.length);
+  if (!state.units.length) {
+    box.innerHTML = `<div class="empty"><h2>אין עדיין דירות בפרויקט</h2>
+      <p>טענו קובץ אקסל עם רשימת הדירות (תת חלקה, מספר דירה, קומה, בעלים רשומים, שטח), או הוסיפו דירה ידנית.</p>
+      <div class="btnrow"><button class="btn pri" data-act="import">טעינת רשימת דירות</button><button class="btn" data-act="add">הוספת דירה</button></div></div>`;
+    return;
+  }
+  const list = state.units.filter(u => !q || [unitTitle(u), u.f.owner, u.f.present].join(' ').includes(q));
+  box.innerHTML = list.map(u => `<button class="unit ${u.saved ? 'done' : ''}" data-open="${u.id}">
+      <span class="t">${esc(unitTitle(u))}</span>
+      <span class="o">${esc(u.f.owner || '')}${u.f.area ? ` · ${esc(u.f.area)} מ"ר` : ''}</span>
+      <span class="s">${u.photos.length ? `${u.photos.length} תמונות` : ''}${u.f.rating ? `<span class="rate">${esc(u.f.rating)}</span>` : ''}<span class="badge">${u.saved ? 'בוצע' : 'טרם בוצע'}</span></span>
+    </button>`).join('') || `<p class="count">לא נמצאו דירות שמתאימות לחיפוש.</p>`;
+}
+
+// ---------- form ----------
+function fieldHTML(fd) {
+  const f = draft.f, v = f[fd.k] ?? '', wide = fd.wide ? ' wide' : '';
+  switch (fd.type) {
+    case 'text': case 'tel': case 'number':
+      return `<label class="fld${wide}"><span>${fd.label}</span><input data-k="${fd.k}" type="${fd.type === 'tel' ? 'tel' : 'text'}" inputmode="${fd.type === 'number' ? 'decimal' : fd.type === 'tel' ? 'tel' : 'text'}" value="${esc(v)}" autocomplete="off"></label>`;
+    case 'rooms':
+      return `<label class="fld"><span>${fd.label}</span><select data-k="rooms"><option value="">בחירה</option>${ROOMS.map(r => `<option ${v === r ? 'selected' : ''}>${r}</option>`).join('')}</select></label>`;
+    case 'directions':
+      return `<div class="fld"><span>${fd.label}</span><div class="inrow"><input data-k="directions" value="${esc(v)}" placeholder="לדוגמה: צפון, מערב" autocomplete="off"><button type="button" class="btn" data-act="compass">מצפן</button></div></div>`;
+    case 'chips': case 'rating':
+      const opts = fd.type === 'rating' ? ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] : fd.opts;
+      return `<div class="fld wide"><span>${fd.label}</span><div class="chips${fd.type === 'rating' ? ' rating' : ''}" data-k="${fd.k}">${opts.map(o => `<button type="button" class="chip${v === o ? ' on' : ''}" data-v="${esc(o)}" data-tone="${tone(o)}" aria-pressed="${v === o}">${o}</button>`).join('')}</div></div>`;
+    case 'textarea':
+      return `<label class="fld wide"><span>${fd.label}</span><textarea data-k="${fd.k}">${esc(v)}</textarea></label>`;
+    case 'bedrooms':
+      return `<div class="fld wide"><span>${fd.label}</span><div class="beds" id="beds"></div><div><button type="button" class="btn" data-act="addbed">הוספת חדר שינה</button></div></div>`;
+    case 'photos':
+      return `<div class="fld wide"><span>${fd.label}</span><div class="photos" id="photos"></div><div><button type="button" class="btn" data-act="addphoto">צילום או הוספת תמונה</button></div></div>`;
+  }
+  return '';
+}
+function renderForm() {
+  const fv = $('#formView');
+  $('#listView').classList.add('hidden'); fv.classList.remove('hidden'); $('#topActs').classList.add('hidden');
+  let h = `<div class="fhead"><button class="btn" data-act="back">חזרה לרשימה</button><h2 id="ftitle">${esc(isNew ? 'דירה חדשה' : unitTitle(draft))}</h2></div>`;
+  h += `<nav class="nav">${SCHEMA.map(s => `<a href="#${s.id}">${s.title}</a>`).join('')}</nav>`;
+  for (const s of SCHEMA) {
+    h += `<div class="sec${s.pre ? ' pre' : ''}" id="${s.id}"><h3>${s.title}</h3><div class="grid">`;
+    if (s.toggle) {
+      const tv = draft.f[s.toggle] || '';
+      h += `<div class="fld wide"><span>יש בדירה?</span><div class="chips" data-k="${s.toggle}">${YN.map(o => `<button type="button" class="chip${tv === o ? ' on' : ''}" data-v="${o}" data-tone="${tone(o)}" aria-pressed="${tv === o}">${o}</button>`).join('')}</div></div>`;
+      h += `<div class="sub${tv === 'יש' ? '' : ' hidden'}" data-for="${s.toggle}">${s.fields.map(fieldHTML).join('')}</div>`;
+    } else h += s.fields.map(fieldHTML).join('');
+    h += `</div></div>`;
+  }
+  h += `<div style="text-align:center;margin-top:20px">${isNew ? '' : '<button class="btn danger" data-act="delete">מחיקת הדירה</button>'}</div>`;
+  h += `<div class="savebar"><button class="btn pri" data-act="save">שמירת הדירה</button><button class="btn" data-act="savenext">שמירה ומעבר לדירה הבאה</button></div>`;
+  fv.innerHTML = h;
+  renderBeds(); renderPhotos();
+  window.scrollTo(0, 0);
+}
+function renderBeds() {
+  const b = $('#beds'); if (!b) return;
+  b.innerHTML = draft.beds.map((x, i) => `<div class="bed">
+    <input data-bed="${i}" value="${esc(x.name)}" placeholder="חדר ${i + 1}" aria-label="שם החדר">
+    <div class="chips" data-bedac="${i}">${['יש מזגן', 'אין מזגן'].map(o => `<button type="button" class="chip${x.ac === o ? ' on' : ''}" data-v="${o}" data-tone="${o === 'יש מזגן' ? 'good' : 'neutral'}" aria-pressed="${x.ac === o}">${o}</button>`).join('')}</div>
+    <button type="button" class="x" data-bedrm="${i}" aria-label="הסרת החדר">×</button></div>`).join('');
+}
+async function renderPhotos() {
+  const p = $('#photos'); if (!p) return;
+  const ids = draft.photos.slice();
+  const urls = await Promise.all(ids.map(id => thumbUrl(id).catch(() => '')));
+  if (!$('#photos')) return;
+  p.innerHTML = ids.map((id, i) => `<div class="ph"><img src="${urls[i]}" alt="תמונה ${i + 1}"><button type="button" data-phdel="${id}" aria-label="מחיקת התמונה">×</button></div>`).join('');
+}
+function openUnit(id) {
+  const u = state.units.find(x => x.id === id); if (!u) return;
+  draft = clone(u); draft.beds = draft.beds || []; draft.photos = draft.photos || [];
+  isNew = false; dirty = false; renderForm();
+}
+function addUnit() { draft = newUnit(); isNew = true; dirty = false; renderForm(); }
+function commitDraft() {
+  draft.saved = true; draft.updated = new Date().toISOString();
+  const i = state.units.findIndex(x => x.id === draft.id);
+  if (i >= 0) state.units[i] = clone(draft); else state.units.push(clone(draft));
+  isNew = false; dirty = false;
+  return persist();
+}
+async function leaveForm() {
+  if (dirty && !confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?')) return;
+  if (isNew) for (const id of draft.photos) { try { await photoDel(id); } catch (e) { } }
+  draft = null; renderList();
+}
+
+// form events
+$('#formView').addEventListener('click', async e => {
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    const box = chip.parentElement;
+    if (box.dataset.k) {
+      const k = box.dataset.k, v = chip.dataset.v, nv = draft.f[k] === v ? '' : v;
+      draft.f[k] = nv; dirty = true;
+      box.querySelectorAll('.chip').forEach(c => { const on = c.dataset.v === nv; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+      const sub = $(`.sub[data-for="${k}"]`); if (sub) sub.classList.toggle('hidden', nv !== 'יש');
+    } else if (box.dataset.bedac !== undefined) {
+      const b = draft.beds[+box.dataset.bedac]; b.ac = b.ac === chip.dataset.v ? '' : chip.dataset.v; dirty = true; renderBeds();
+    }
+    return;
+  }
+  const rm = e.target.closest('[data-bedrm]');
+  if (rm) { draft.beds.splice(+rm.dataset.bedrm, 1); dirty = true; renderBeds(); return; }
+  const pd = e.target.closest('[data-phdel]');
+  if (pd) {
+    if (!confirm('למחוק את התמונה?')) return;
+    const id = pd.dataset.phdel;
+    draft.photos = draft.photos.filter(x => x !== id);
+    const u = state.units.find(x => x.id === draft.id); if (u) { u.photos = u.photos.filter(x => x !== id); persist(); }
+    try { await photoDel(id); } catch (err) { }
+    renderPhotos(); return;
+  }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'back') leaveForm();
+  else if (act === 'addbed') { draft.beds.push({ name: '', ac: '' }); dirty = true; renderBeds(); const ins = $('#beds').querySelectorAll('input'); ins[ins.length - 1].focus(); }
+  else if (act === 'addphoto') $('#photoInput').click();
+  else if (act === 'compass') openCompass();
+  else if (act === 'save') { if (commitDraft()) { toast('הדירה נשמרה'); draft = null; renderList(); } }
+  else if (act === 'savenext') {
+    if (!commitDraft()) return;
+    const i = state.units.findIndex(x => x.id === draft.id);
+    const next = state.units[i + 1];
+    if (next) { toast('נשמר. עוברים לדירה הבאה'); openUnit(next.id); }
+    else { toast('נשמר. זו הייתה הדירה האחרונה ברשימה'); draft = null; renderList(); }
+  }
+  else if (act === 'delete') {
+    if (!confirm('למחוק את הדירה ואת התמונות שלה?')) return;
+    for (const id of draft.photos) { try { await photoDel(id); } catch (err) { } }
+    state.units = state.units.filter(x => x.id !== draft.id); persist(); draft = null; dirty = false; toast('הדירה נמחקה'); renderList();
+  }
+});
+$('#formView').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.k) { draft.f[t.dataset.k] = t.value; dirty = true; }
+  else if (t.dataset.bed !== undefined) { draft.beds[+t.dataset.bed].name = t.value; dirty = true; }
+});
+$('#formView').addEventListener('change', e => { const t = e.target; if (t.tagName === 'SELECT' && t.dataset.k) { draft.f[t.dataset.k] = t.value; dirty = true; } });
+
+$('#photoInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []); e.target.value = '';
+  if (!files.length || !draft) return;
+  toast('שומר תמונות…');
+  for (const file of files) {
+    try {
+      let blob; try { blob = await shrink(file); } catch (er) { blob = file; } const id = uid();
+      await photoPut({ id, unit: draft.id, blob });
+      draft.photos.push(id);
+      const u = state.units.find(x => x.id === draft.id);
+      if (u) u.photos.push(id); else { state.units.push(clone(draft)); isNew = false; }
+      persist();
+    } catch (err) { toast('לא הצלחתי לשמור את התמונה'); }
+  }
+  renderPhotos(); toast(files.length > 1 ? `${files.length} תמונות נוספו` : 'התמונה נוספה');
+});
+
+// ---------- compass ----------
+let heading = null, compassTimer = null;
+const DIRS = ['צפון', 'צפון-מזרח', 'מזרח', 'דרום-מזרח', 'דרום', 'דרום-מערב', 'מערב', 'צפון-מערב'];
+const dirName = h => DIRS[Math.round(h / 45) % 8];
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+  else if ((e.absolute || e.type === 'deviceorientationabsolute') && e.alpha != null) {
+    h = 360 - e.alpha;
+    const ang = (screen.orientation && screen.orientation.angle) || 0; h += ang;
+  }
+  if (h == null || isNaN(h)) return;
+  heading = ((h % 360) + 360) % 360;
+  $('#dialSvg').style.transform = `rotate(${-heading}deg)`;
+  $('#hd').firstChild.textContent = dirName(heading);
+  $('#hdDeg').textContent = Math.round(heading) + '°';
+  $('#useDir').disabled = false; $('#useDir').textContent = 'הוספת "' + dirName(heading) + '"';
+}
+async function openCompass() {
+  heading = null; $('#compass').classList.remove('hidden');
+  $('#hd').firstChild.textContent = 'מחפש חיישן…'; $('#hdDeg').textContent = ''; $('#useDir').disabled = true; $('#useDir').textContent = 'הוספה לכיווני אוויר';
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch (e) { }
+  window.addEventListener('deviceorientationabsolute', onOrient); window.addEventListener('deviceorientation', onOrient);
+  clearTimeout(compassTimer);
+  compassTimer = setTimeout(() => { if (heading == null) { $('#hd').firstChild.textContent = 'אין מצפן במכשיר הזה'; $('#hdDeg').textContent = 'במחשב זה צפוי. בטאבלט המצפן יעבוד.'; } }, 2500);
+}
+function closeCompass() { $('#compass').classList.add('hidden'); window.removeEventListener('deviceorientationabsolute', onOrient); window.removeEventListener('deviceorientation', onOrient); clearTimeout(compassTimer); }
+$('#closeCompass').onclick = closeCompass;
+$('#compass').addEventListener('click', e => { if (e.target.id === 'compass') closeCompass(); });
+$('#useDir').onclick = () => {
+  if (heading == null || !draft) return;
+  const inp = $('[data-k="directions"]'), d = dirName(heading), cur = (draft.f.directions || '').trim();
+  if (!cur.split(/[,،]\s*/).includes(d)) { draft.f.directions = cur ? cur + ', ' + d : d; inp.value = draft.f.directions; dirty = true; }
+  toast('נוסף: ' + d);
+};
+
+// ---------- export ----------
+function exportColumns() {
+  const cols = [{ h: '#', kind: 'num', get: (u, i) => i + 1 }, { h: 'סטטוס ביקור', get: u => u.saved ? 'בוצע' : 'טרם בוצע' }];
+  for (const s of SCHEMA) {
+    if (s.toggle) cols.push({ h: s.tx, get: u => u.f[s.toggle] || '' });
+    for (const fd of s.fields) {
+      if (fd.type === 'photos') continue;
+      if (fd.type === 'bedrooms') { cols.push({ h: 'מזגנים בחדרי שינה', get: u => (u.beds || []).map((b, i) => `${b.name || 'חדר ' + (i + 1)}: ${b.ac ? b.ac.replace(' מזגן', '') : 'לא סומן'}`).join(', ') }); continue; }
+      cols.push({ h: fd.x || fd.label, kind: fd.kind || 'text', get: u => (s.toggle && u.f[s.toggle] !== 'יש') ? '' : (u.f[fd.k] ?? '') });
+    }
+  }
+  cols.push({ h: 'מספר תמונות', kind: 'num', get: u => (u.photos || []).length || '' });
+  cols.push({ h: 'עודכן', get: u => u.updated ? new Date(u.updated).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : '' });
+  return cols;
+}
+function stamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`; }
+function baseName() { return (state.project || 'דמי שכירות').replace(/[\\/:*?"<>|]/g, '-').trim(); }
+let dlNs = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(n => { dlNs = n; }).catch(() => { }); } catch (e) { }
+async function download(parts, name, type) {
+  const blob = new Blob(parts, { type });
+  if (dlNs) {
+    try { await dlNs.save({ filename: name, data: blob }); return true; }
+    catch (e) {
+      if (e && e.code === 'declined') return false;
+      if (e && e.code === 'host_unavailable') { alert('האפליקציה לא יכולה לשמור כאן קבצים. פתח את הטופס בדפדפן כדי לייצא.'); return false; }
+      if (e && e.code === 'rate_limited') { toast('רגע, נסה שוב בעוד כמה שניות'); return false; }
+      toast('השמירה לא הצליחה'); return false;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+async function exportXlsx() {
+  if (!state.units.length) { toast('אין דירות לייצוא'); return; }
+  const cols = exportColumns();
+  const rows = state.units.map((u, i) => cols.map(c => c.get(u, i)));
+  if (await download(buildXlsx(cols, rows, 'דמי שכירות'), `${baseName()} ${stamp()}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) toast('קובץ האקסל נשמר');
+}
+async function exportPhotos() {
+  const all = state.units.reduce((n, u) => n + (u.photos || []).length, 0);
+  if (!all) { toast('אין תמונות לייצוא'); return; }
+  toast('מכין את קובץ התמונות…');
+  const folder = `${baseName()} - תמונות`, files = [];
+  for (let i = 0; i < state.units.length; i++) {
+    const u = state.units[i];
+    for (let j = 0; j < (u.photos || []).length; j++) {
+      const o = await photoGet(u.photos[j]).catch(() => null); if (!o) continue;
+      files.push({ name: `${folder}/${fileLabel(u, i)} - ${j + 1}.jpg`, data: new Uint8Array(await o.blob.arrayBuffer()) });
+    }
+  }
+  if (await download(zipParts(files), `${folder} ${stamp()}.zip`, 'application/zip')) toast(`${files.length} תמונות נשמרו בקובץ ZIP`);
+}
+function downloadTemplate() {
+  const cols = [{ h: 'תת חלקה' }, { h: 'מספר דירה' }, { h: 'קומה' }, { h: 'בעלים רשומים' }, { h: 'שטח דירה', kind: 'num' }];
+  download(buildXlsx(cols, [], 'רשימת דירות'), 'תבנית רשימת דירות.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+// ---------- import ----------
+const parseXml = s => new DOMParser().parseFromString(s, 'application/xml');
+$('#importInput').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  let rows;
+  try { rows = /\.csv$/i.test(file.name) ? readCsv(await file.text()) : await readXlsx(await file.arrayBuffer(), parseXml); }
+  catch (err) { alert('לא הצלחתי לקרוא את הקובץ. יש לטעון קובץ אקסל (xlsx) או CSV.'); return; }
+  const list = rowsToUnits(rows);
+  if (!list.length) { alert('לא נמצאו דירות בקובץ. בשורה הראשונה צריכות להופיע כותרות כמו: תת חלקה, מספר דירה, קומה, בעלים רשומים, שטח דירה.'); return; }
+  if (state.units.length && confirm(`יש כבר ${state.units.length} דירות בפרויקט.\nאישור = להחליף את הרשימה הקיימת\nביטול = להוסיף את הדירות החדשות בסוף`)) {
+    for (const u of state.units) for (const id of u.photos || []) { try { await photoDel(id); } catch (err) { } }
+    state.units = [];
+  }
+  list.forEach(f => state.units.push(newUnit(f)));
+  if (!state.project) { state.project = file.name.replace(/\.(xlsx|csv)$/i, ''); $('#proj').value = state.project; }
+  persist(); renderList(); toast(`נטענו ${list.length} דירות`);
+});
+
+// ---------- top / list events ----------
+document.addEventListener('click', async e => {
+  const op = e.target.closest('[data-open]'); if (op) { openUnit(op.dataset.open); return; }
+  const a = e.target.closest('[data-act]'); if (!a || a.closest('#formView')) return;
+  const act = a.dataset.act;
+  if (act === 'import') $('#importInput').click();
+  else if (act === 'add') addUnit();
+  else if (act === 'xlsx') exportXlsx();
+  else if (act === 'photos') exportPhotos();
+  else if (act === 'template') downloadTemplate();
+  else if (act === 'newproj') {
+    if (!confirm('להתחיל פרויקט חדש? כל הדירות והתמונות של הפרויקט הנוכחי יימחקו מהמכשיר. כדאי לייצא קודם לאקסל.')) return;
+    try { await photoClear(); } catch (err) { }
+    state = { project: '', units: [] }; persist(); $('#proj').value = ''; renderList(); toast('נפתח פרויקט חדש');
+  }
+});
+$('#search').addEventListener('input', renderList);
+$('#proj').addEventListener('input', e => { state.project = e.target.value; persist(); });
+window.addEventListener('beforeunload', e => { if (draft && dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+load(); $('#proj').value = state.project || ''; renderList();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+</script>
+</body>
+</html>
