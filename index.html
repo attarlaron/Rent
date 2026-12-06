@@ -707,7 +707,7 @@ function renderForm() {
     if (s.id === 's-sum' && (!isNew || draft.media.length)) h += `<div class="fld wide"><span>מחיקת הדירה</span><p class="hint" style="margin:0">רק הדירה הזו תעבור לסל המחזור, יחד עם התמונות שלה. שאר הדירות לא ייפגעו, ואפשר לשחזר אותה במשך 30 יום.</p><div><button type="button" class="btn danger" data-act="delete">מחיקת הדירה הזו</button></div></div>`;
     h += `</div></div>`;
   }
-  h += `<div class="sec" id="s-docs"><h3>תשריטים ומסמכים</h3><p class="hint">למשל תשריט בית משותף, תוכנית הדירה או היתר. אפשר לצרף PDF או תמונה, ולפתוח אותם כאן בזמן הביקור.</p>
+  h += `<div class="sec" id="s-docs"><h3>תשריטים ומסמכים</h3><p class="hint">למשל תשריט בית משותף, תוכנית הדירה או היתר. אפשר לצרף PDF או תמונה, ולפתוח אותם כאן בזמן הביקור. תמונות שמצלמים בביקור צריך להוסיף בחלק "תמונות וסרטונים" למטה, כדי שיישמרו בתיקיית התמונות.</p>
     <div class="dlist" id="docs"></div>
     <button type="button" class="btn" data-act="adddoc">📎 צירוף תשריט או מסמך</button></div>`;
   h += `<div class="sec" id="s-media"><h3>תמונות וסרטונים</h3><p class="hint">אפשר לכתוב הערה מתחת לכל תמונה וסרטון. ההערות יופיעו בדוח ה-PDF ובשמות הקבצים.</p>
@@ -732,7 +732,7 @@ async function renderMedia(focusId) {
   const box = $('#media'); if (!box || !draft) return;
   const d = draft, list = d.media.filter(m => m.kind !== 'doc');
   const db = $('#docs');
-  if (db) db.innerHTML = d.media.filter(m => m.kind === 'doc').map(m => `<div class="drow"><span>${m.ext === 'pdf' ? '📄' : '🖼️'}</span><input data-cap="${m.id}" value="${esc(m.caption || '')}" placeholder="שם המסמך" aria-label="שם המסמך"><button type="button" class="btn pri" data-docopen="${m.id}">פתיחה</button><button type="button" class="x" data-mdel="${m.id}" aria-label="הסרת המסמך">×</button></div>`).join('');
+  if (db) db.innerHTML = d.media.filter(m => m.kind === 'doc').map(m => `<div class="drow"><span>${m.ext === 'pdf' ? '📄' : '🖼️'}</span><input data-cap="${m.id}" value="${esc(m.caption || '')}" placeholder="שם המסמך" aria-label="שם המסמך"><button type="button" class="btn pri" data-docopen="${m.id}">פתיחה</button>${m.ext !== 'pdf' ? `<button type="button" class="btn" data-tophoto="${m.id}">העברה לתמונות</button>` : ''}<button type="button" class="x" data-mdel="${m.id}" aria-label="הסרת המסמך">×</button></div>`).join('');
   const urls = await Promise.all(list.map(m => thumbUrl(m.id).catch(() => '')));
   if (draft !== d || !$('#media')) return;
   let ni = 0, nv = 0;
@@ -814,6 +814,12 @@ $('#formView').addEventListener('click', async e => {
     renderMedia(); toast('נמחק'); return;
   }
   const dop = e.target.closest('[data-docopen]'); if (dop) { openDoc(dop.dataset.docopen); return; }
+  const tph = e.target.closest('[data-tophoto]');
+  if (tph) {
+    const id = tph.dataset.tophoto, fix = m => { if (m.id === id) { m.kind = 'img'; m.caption = ''; } };
+    draft.media.forEach(fix); const u = stateUnit(); if (u) { u.media.forEach(fix); persist(); }
+    renderMedia(); toast('הועבר לתמונות'); return;
+  }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
   if (act === 'back') leaveForm();
