@@ -508,6 +508,7 @@ const SCHEMA = [
   { id: 's-ac', title: 'מיזוג אוויר', fields: [
     { k: 'acType', label: 'סוג מיזוג', type: 'chips', opts: ['עילי', 'מיני מרכזי', 'רצפתי', 'משולב', 'אין'] },
     { k: 'acLiving', label: 'מיזוג אוויר בסלון', type: 'chips', opts: YN },
+    { k: 'acAllBeds', label: 'האם בכל חדרי השינה יש מזגנים?', type: 'chips', opts: YESNO },
     { k: 'beds', label: 'מיזוג אוויר בחדרי השינה', type: 'bedrooms' },
   ] },
   { id: 's-sum', title: 'סיכום', fields: [
@@ -702,6 +703,7 @@ function renderForm() {
       h += `<div class="fld wide"><span>יש בדירה?</span><div class="chips" data-k="${s.toggle}">${YN.map(o => `<button type="button" class="chip${tv === o ? ' on' : ''}" data-v="${o}" data-tone="${tone(o)}" aria-pressed="${tv === o}">${o}</button>`).join('')}</div></div>`;
       h += `<div class="sub${tv === 'יש' ? '' : ' hidden'}" data-for="${s.toggle}">${s.fields.map(fieldHTML).join('')}</div>`;
     } else h += s.fields.map(fieldHTML).join('');
+    if (s.id === 's-sum') h += `<div class="fld wide"><span>ניקוי הטופס</span><p class="hint" style="margin:0">מוחק את כל מה שמולא בביקור, ומשאיר את פרטי הרישום שנטענו מהאקסל או מהתמונה (בניין, תת חלקה, דירה, קומה, שטח, בעלים). התמונות והסרטונים נשארים.</p><div><button type="button" class="btn danger" data-act="clearform">ניקוי הטופס</button></div></div>`;
     if (s.id === 's-sum' && (!isNew || draft.media.length)) h += `<div class="fld wide"><span>מחיקת הדירה</span><p class="hint" style="margin:0">רק הדירה הזו תעבור לסל המחזור, יחד עם התמונות שלה. שאר הדירות לא ייפגעו, ואפשר לשחזר אותה במשך 30 יום.</p><div><button type="button" class="btn danger" data-act="delete">מחיקת הדירה הזו</button></div></div>`;
     h += `</div></div>`;
   }
@@ -832,6 +834,12 @@ $('#formView').addEventListener('click', async e => {
     const L = live(), i = L.findIndex(x => x.id === draft.id), next = L[i + 1];
     if (next) { toast('נשמר. עוברים לדירה הבאה'); openUnit(next.id); }
     else { toast('נשמר. זו הייתה הדירה האחרונה ברשימה'); draft = null; renderList(); }
+  }
+  else if (act === 'clearform') {
+    if (!confirm('לנקות את כל מה שמולא בטופס של הדירה הזו?\nפרטי הרישום מהאקסל או מהתמונה, והתמונות והסרטונים, יישארו.\nהשינוי יישמר רק אחרי לחיצה על "שמירת הדירה".')) return;
+    const keep = SCHEMA.find(x => x.pre).fields.map(fd => fd.k), nf = {};
+    keep.forEach(k => { if (draft.f[k] !== undefined) nf[k] = draft.f[k]; });
+    draft.f = nf; draft.beds = []; dirty = true; renderForm(); toast('הטופס נוקה. לחץ "שמירת הדירה" כדי לשמור');
   }
   else if (act === 'delete') {
     if (!confirm(`להעביר את "${unitTitle(draft)}" לסל המחזור?`)) return;
@@ -1006,6 +1014,7 @@ function excelColumns(list) {
   ];
   for (let i = 0; i < nb; i++) cols.push(c(`מיזוג אוויר חדר שינה ${i + 1}`, u => { const b = (u.beds || [])[i]; return b ? acOf(b) : ((u.beds || []).length || u.f.rooms ? 'לא רלוונטי' : ''); }, { opts: ['יש', 'אין', 'לא רלוונטי'] }));
   cols.push(
+    c('מזגנים בכל חדרי השינה', u => { if (u.f.acAllBeds) return u.f.acAllBeds; const a = (u.beds || []).map(acOf).filter(Boolean); return a.length ? (a.includes('אין') ? 'לא' : 'כן') : ''; }, { opts: YESNO }),
     c('האם יש חדרים ללא מיזוג אוויר?', u => { const a = [u.f.acLiving, ...(u.beds || []).map(acOf)].filter(Boolean); return a.length ? (a.includes('אין') ? 'יש' : 'אין') : ''; }, { opts: YN }),
     c('חדר שירותים', f('toiletCond'), { opts: S3 }), c('אסלה', f('toiletType'), { opts: optsOf('toiletType') }), c('חדר מקלחת', f('showerCond'), { opts: S3 }),
     c('חדר שירותים ומקלחת / חדר שירותים וחדר מקלחת', f('bathLayout'), { opts: [BATH_COMB, BATH_SEP], w: 22 }),
